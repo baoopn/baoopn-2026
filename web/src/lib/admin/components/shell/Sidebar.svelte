@@ -10,6 +10,7 @@
 		KeyRound,
 		LayoutDashboard,
 		NotebookPen,
+		QrCode,
 		Settings,
 		UserRound,
 		X
@@ -38,6 +39,7 @@
 		{ href: '/admin/profile', label: 'Profile', icon: UserRound, exact: false },
 		{ href: '/admin/backups', label: 'Backups', icon: DatabaseBackup, exact: false },
 		{ href: '/admin/credit', label: 'Credit', icon: BadgeCheck, exact: false },
+		{ href: '/admin/qr', label: 'QR codes', icon: QrCode, exact: false },
 		{ href: '/admin/settings', label: 'Settings', icon: Settings, exact: false },
 		{ href: '/admin/account', label: 'Account', icon: KeyRound, exact: false }
 	];
