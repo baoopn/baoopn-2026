@@ -318,7 +318,26 @@ test('host:port is a host, not a scheme', () => {
 	assert.equal(schemeOf('mailto:a@b.co'), 'mailto');
 	assert.equal(urlPayload('example.com:8080/x'), 'https://example.com:8080/x');
 	assert.equal(urlPayload('localhost:3000'), 'https://localhost:3000');
-	assert.equal(urlPayload('myhost:8443/path'), 'https://myhost:8443/path');
+	// A bare name with a port reads as an unknown scheme and is refused.
+	assert.equal(urlPayload('myhost:8443/path'), 'myhost:8443/path');
+	assert.match(validate('link', fields({ link: { url: 'myhost:8443' } })) ?? '', /Use a web/);
+	// Listed schemes win even when only digits follow the colon.
+	const contact = { ...emptyFields().contact, name: 'A' };
+	for (const url of ['tel:5551234', 'sms:12345', 'tel:911', 'TEL:911']) {
+		assert.equal(schemeOf(url), url.slice(0, 3).toLowerCase(), url);
+		assert.equal(urlPayload(url), url, url);
+		assert.equal(validate('link', fields({ link: { url } })), null, url);
+		assert.equal(buildPayload('link', fields({ link: { url } })), url, url);
+		assert.equal(validate('contact', fields({ contact: { ...contact, url } })), null, url);
+		assert.ok(vcardPayload({ ...contact, url }).includes(`\r\nURL:${url}\r\n`), `vCard URL ${url}`);
+	}
+	for (const [url, want] of [
+		['example.com:8080', 'https://example.com:8080'],
+		['localhost:3000', 'https://localhost:3000']
+	]) {
+		assert.equal(urlPayload(url), want, url);
+		assert.ok(vcardPayload({ ...contact, url }).includes(`\r\nURL:${want}\r\n`), url);
+	}
 	assert.equal(validate('link', fields({ link: { url: 'localhost:3000' } })), null);
 	assert.equal(validate('link', fields({ link: { url: 'example.com:8080/x' } })), null);
 });

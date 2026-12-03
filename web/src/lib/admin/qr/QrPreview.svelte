@@ -35,7 +35,8 @@
 
 	const SIZES = [512, 1024, 2048] as const;
 	let size = $state<number>(1024);
-	let busy = $state(false);
+	/** Which export is running; both buttons wait while either runs. */
+	let busy = $state<'download' | 'copy' | null>(null);
 
 	const canCopy =
 		typeof ClipboardItem !== 'undefined' && typeof navigator.clipboard?.write === 'function';
@@ -80,7 +81,7 @@
 
 	async function download() {
 		if (!matrix || busy) return;
-		busy = true;
+		busy = 'download';
 		try {
 			const { blob, dropped } = await makePng(matrix);
 			const url = URL.createObjectURL(blob);
@@ -93,13 +94,13 @@
 		} catch (err) {
 			toasts.error('Could not make the PNG', errorMessage(err));
 		} finally {
-			busy = false;
+			busy = null;
 		}
 	}
 
 	async function copy() {
 		if (!matrix || busy) return;
-		busy = true;
+		busy = 'copy';
 		let dropped = false;
 		const m = matrix;
 		try {
@@ -114,7 +115,7 @@
 		} catch (err) {
 			toasts.error('Could not copy the image', errorMessage(err));
 		} finally {
-			busy = false;
+			busy = null;
 		}
 	}
 </script>
@@ -176,16 +177,19 @@
 			</p>
 		</div>
 		<div class="flex flex-wrap items-center gap-3">
-			<button type="button" class="btn btn-primary" disabled={!matrix || busy} onclick={download}>
-				{#if busy}<LoaderCircle class="size-4 animate-spin" aria-hidden="true" />{:else}<Download
-						class="size-4"
+			<button type="button" class="btn btn-primary" disabled={!matrix || !!busy} onclick={download}>
+				{#if busy === 'download'}<LoaderCircle
+						class="size-4 animate-spin"
 						aria-hidden="true"
-					/>{/if}
+					/>{:else}<Download class="size-4" aria-hidden="true" />{/if}
 				Download PNG
 			</button>
 			{#if canCopy}
-				<button type="button" class="btn btn-secondary" disabled={!matrix || busy} onclick={copy}>
-					<Copy class="size-4" aria-hidden="true" />
+				<button type="button" class="btn btn-secondary" disabled={!matrix || !!busy} onclick={copy}>
+					{#if busy === 'copy'}<LoaderCircle
+							class="size-4 animate-spin"
+							aria-hidden="true"
+						/>{:else}<Copy class="size-4" aria-hidden="true" />{/if}
 					Copy image
 				</button>
 			{/if}

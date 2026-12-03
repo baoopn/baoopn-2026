@@ -49,14 +49,19 @@ export function byteLength(s) {
 export const URL_SCHEMES = ['http', 'https', 'mailto', 'tel', 'sms', 'geo'];
 
 /**
- * The scheme of a link in lower case, or null. "example.com:8080/x" and
- * "localhost:3000" are a host and port, not a scheme.
+ * The scheme of a link in lower case, or null. A listed scheme always wins
+ * ("tel:911"). Otherwise digits after the colon are a port when the host has
+ * a dot or is localhost ("example.com:8080/x", "localhost:3000").
  * @param {string} v
  */
 export function schemeOf(v) {
 	const m = /^([a-z][a-z0-9+.-]*):(.*)$/is.exec(v);
-	if (!m || /^\d+(?:[/?#]|$)/.test(m[2])) return null;
-	return m[1].toLowerCase();
+	if (!m) return null;
+	const scheme = m[1].toLowerCase();
+	if (URL_SCHEMES.includes(scheme)) return scheme;
+	const port = /^\d+(?:[/?#]|$)/.test(m[2]);
+	if (port && (scheme.includes('.') || scheme === 'localhost')) return null;
+	return scheme;
 }
 
 /**
