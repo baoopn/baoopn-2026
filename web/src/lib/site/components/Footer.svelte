@@ -72,6 +72,7 @@
 			<span>© {year} {profile.name}</span>
 			<span class="flex flex-wrap gap-4">
 				<a href="/privacy" class="link">Privacy</a>
+				<a href="/terms" class="link">Terms</a>
 				<span>Printed on baoopn.com</span>
 			</span>
 		</p>

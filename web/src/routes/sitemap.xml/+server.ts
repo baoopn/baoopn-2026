@@ -4,7 +4,7 @@ import { safe, safeFull } from '#lib/site/data.js';
 import { escapeXml } from '#lib/site/format.js';
 import { partHref } from '#lib/site/post.js';
 
-const STATIC = ['/', '/projects', '/blog', '/about', '/contact', '/privacy'];
+const STATIC = ['/', '/projects', '/blog', '/about', '/contact', '/privacy', '/terms'];
 const LIMIT = 50;
 const MAX_PAGES = 40;
 
