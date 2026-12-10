@@ -70,7 +70,10 @@
 			class="label mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-4 text-ink-soft sm:px-6"
 		>
 			<span>© {year} {profile.name}</span>
-			<span>Printed on baoopn.com</span>
+			<span class="flex flex-wrap gap-4">
+				<a href="/privacy" class="link">Privacy</a>
+				<span>Printed on baoopn.com</span>
+			</span>
 		</p>
 	</div>
 </footer>
